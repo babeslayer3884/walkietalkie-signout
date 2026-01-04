@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walkie Talkie Tracker</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+```
+body {
+font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+min-height: 100vh;
+padding: 20px;
+}
+
+.container {
+max-width: 1000px;
+margin: 0 auto;
+}
+
+.header {
+background: white;
+border-radius: 24px;
+padding: 32px;
+margin-bottom: 24px;
+box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.header-left {
+display: flex;
+align-items: center;
+gap: 16px;
+}
+
+.header h1 {
+font-size: 36px;
+color: #1e293b;
+}
+
+.icon {
+width: 48px;
+height: 48px;
+color: #3b82f6;
+}
+
+.available-count {
+text-align: right;
+}
+
+.available-count .number {
+font-size: 56px;
+font-weight: bold;
+color: #3b82f6;
+line-height: 1;
+}
+
+.available-count .label {
+font-size: 12px;
+color: #64748b;
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-top: 4px;
+}
+
+.devices {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+gap: 16px;
+margin-bottom: 24px;
+}
+
+.device {
+background: #10b981;
+border-radius: 20px;
+padding: 48px 32px;
+text-align: center;
+cursor: pointer;
+transition: all 0.2s;
+box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+border: none;
+color: white;
+}
+
+.device:active {
+transform: scale(0.95);
+}
+
+.device.out {
+background: #ef4444;
+}
+
+.device:hover {
+transform: translateY(-4px);
+box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+}
+
+.device-number {
+font-size: 56px;
+font-weight: bold;
+margin-bottom: 12px;
+}
+
+.device-name {
+font-size: 20px;
+font-weight: 600;
+margin-bottom: 4px;
+}
+
+.device-status {
+font-size: 18px;
+opacity: 0.9;
+}
+
+.device-hint {
+font-size: 14px;
+opacity: 0.8;
+margin-top: 4px;
+}
+
+.modal {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background: rgba(0,0,0,0.7);
+align-items: center;
+justify-content: center;
+padding: 20px;
+z-index: 1000;
+}
+
+.modal.active {
+display: flex;
+}
+
+.modal-content {
+background: white;
+border-radius: 24px;
+padding: 40px;
+max-width: 500px;
+width: 100%;
+}
+
+.modal h2 {
+font-size: 32px;
+color: #1e293b;
+margin-bottom: 8px;
+}
+
+.modal p {
+color: #64748b;
+margin-bottom: 24px;
+font-size: 16px;
+}
+
+.modal input {
+width: 100%;
+padding: 16px 20px;
+font-size: 24px;
+border: 2px solid #e2e8f0;
+border-radius: 12px;
+margin-bottom: 16px;
+font-family: inherit;
+}
+
+.modal input:focus {
+outline: none;
+border-color: #3b82f6;
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-buttons {
+display: flex;
+gap: 12px;
+}
+
+.btn {
+flex: 1;
+padding: 16px;
+font-size: 20px;
+font-weight: 600;
+border: none;
+border-radius: 12px;
+cursor: pointer;
+transition: all 0.2s;
+font-family: inherit;
+}
+
+.btn-cancel {
+background: #e2e8f0;
+color: #475569;
+}
+
+.btn-cancel:hover {
+background: #cbd5e1;
+}
+
+.btn-primary {
+background: #3b82f6;
+color: white;
+}
+
+.btn-primary:hover {
+background: #2563eb;
+}
+
+.btn-primary:disabled {
+background: #e2e8f0;
+color: #94a3b8;
+cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+.header {
+flex-direction: column;
+text-align: center;
+gap: 16px;
+}
+
+.header-left {
+flex-direction: column;
+}
+
+.devices {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+</style>
+```
+
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div class="header-left">
+<svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
+</svg>
+<h1>Walkie Talkies</h1>
+</div>
+<div class="available-count">
+<div class="number" id="availableCount">6</div>
+<div class="label">Available</div>
+</div>
+</div>
+
+```
+<div class="devices" id="devices"></div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<h2>Walkie #<span id="modalDevice"></span></h2>
+<p>Who's taking this?</p>
+<input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+<div class="modal-buttons">
+<button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+<button class="btn btn-primary" id="submitBtn" onclick="checkoutDevice()">Take It</button>
+</div>
+</div>
+</div>
+
+<script>
+let devices = [];
+let selectedDevice = null;
+
+function initDevices() {
+const saved = localStorage.getItem('walkies');
+if (saved) {
+devices = JSON.parse(saved);
+} else {
+devices = Array.from({length: 6}, (_, i) => ({
+num: i + 1,
+name: null
+}));
+saveDevices();
+}
+renderDevices();
+}
+
+function saveDevices() {
+localStorage.setItem('walkies', JSON.stringify(devices));
+}
+
+function renderDevices() {
+const container = document.getElementById('devices');
+const available = devices.filter(d => !d.name).length;
+document.getElementById('availableCount').textContent = available;
+
+container.innerHTML = devices.map(device => `
+<button class="device ${device.name ? 'out' : ''}" onclick="handleDeviceClick(${device.num})">
+<div class="device-number">#${device.num}</div>
+${device.name ? `
+<div class="device-name">${device.name}</div>
+<div class="device-hint">Tap to return</div>
+` : `
+<div class="device-status">Available</div>
+`}
+</button>
+`).join('');
+}
+
+function handleDeviceClick(num) {
+const device = devices.find(d => d.num === num);
+
+if (device.name) {
+// Return the device
+device.name = null;
+saveDevices();
+renderDevices();
+} else {
+// Open modal to check out
+selectedDevice = num;
+document.getElementById('modalDevice').textContent = num;
+document.getElementById('nameInput').value = '';
+document.getElementById('modal').classList.add('active');
+setTimeout(() => document.getElementById('nameInput').focus(), 100);
+}
+}
+
+function closeModal() {
+document.getElementById('modal').classList.remove('active');
+selectedDevice = null;
+}
+
+function checkoutDevice() {
+const name = document.getElementById('nameInput').value.trim();
+if (!name) return;
+
+const device = devices.find(d => d.num === selectedDevice);
+device.name = name;
+saveDevices();
+renderDevices();
+closeModal();
+}
+
+// Enable submit on Enter key
+document.getElementById('nameInput').addEventListener('keyup', (e) => {
+const name = e.target.value.trim();
+document.getElementById('submitBtn').disabled = !name;
+if (e.key === 'Enter' && name) {
+checkoutDevice();
+}
+});
+
+// Close modal on escape
+document.addEventListener('keydown', (e) => {
+if (e.key === 'Escape') closeModal();
+});
+
+// Initialize on load
+initDevices();
+</script>
+```
+
+</body>
+</html>
